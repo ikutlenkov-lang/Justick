@@ -1,5 +1,6 @@
 package ai.justick.mobile
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -54,7 +55,7 @@ private fun JustickScreen(
 ) {
     val context = LocalContext.current
     val manager = remember { ModelManager(context) }
-    val prefs = remember { context.getSharedPreferences("justick", MODE_PRIVATE) }
+    val prefs = remember { context.getSharedPreferences("justick", Context.MODE_PRIVATE) }
     var firstRunDone by remember { mutableStateOf(prefs.getBoolean("models_ready", false)) }
     var downloading by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(ModelProgress("Подготовка", 0, 0)) }
