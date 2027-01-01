@@ -86,12 +86,21 @@ class ModelManager(context: Context) {
             }
             if (length > 0 && part.length() != length) error("Загрузка неполная: ${part.length()} / $length байт. Повтори, загрузка продолжится.")
             if (magic != null) {
-                val header = part.inputStream().use { it.readNBytes(magic.size) }
+                val header = ByteArray(magic.size)
+                part.inputStream().use { input ->
+                    var read = 0
+                    while (read < header.size) {
+                        val n = input.read(header, read, header.size - read)
+                        if (n < 0) break
+                        read += n
+                    }
+                }
                 if (!header.contentEquals(magic)) {
                     part.delete()
                     error("Файл модели имеет неверный формат (ожидался GGUF).")
                 }
             }
+            destination.delete()
             check(part.renameTo(destination)) { "Не удалось сохранить файл модели." }
         } finally {
             connection.disconnect()
